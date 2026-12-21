@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 <!-- version list -->
 
+## v0.4.2 (2026-12-21)
+
+### Bug Fixes
+
+- Normalize rock quality across method outputs
+  ([`76fe5b3`](https://github.com/cgodoyle/nadag-python/commit/76fe5b327f8068026e309d1e2a773834493ee398))
+
+
 ## v0.4.1 (2026-08-07)
 
 ### Bug Fixes
