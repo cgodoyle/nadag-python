@@ -28,7 +28,7 @@ class TestEmptySoundingsFlag:
                 MethodDataFrame.method_type_nadag.value: ["15", "15"],
                 FIELD.tot.metode_key: [[{"href": "https://example.test/tot-1"}], pd.NA],
                 MethodDataFrame.depth_to_rock.value: [8.0, 4.0],
-                MethodDataFrame.depth_to_rock_quality.value: [1, 2],
+                MethodDataFrame.depth_to_rock_quality.value: ["1", "2"],
             },
             geometry=[Point(10, 60), Point(11, 61)],
             crs="EPSG:4326",
@@ -62,6 +62,13 @@ class TestEmptySoundingsFlag:
         flags_by_id = methods_info.set_index(MethodDataFrame.method_id.name)[MethodDataFrame.is_empty_sounding.name]
         assert not flags_by_id["method-normal"]
         assert flags_by_id["gbhu-empty_15"]
+
+        quality_by_id = methods_info.set_index(MethodDataFrame.method_id.name)[
+            MethodDataFrame.depth_to_rock_quality.value
+        ]
+        assert quality_by_id["gbhu-empty_15"] == 2
+        assert not isinstance(quality_by_id["gbhu-empty_15"], str)
+        assert self._investigations()[MethodDataFrame.depth_to_rock_quality.value].iloc[1] == "2"
 
     def test_get_boreholes_and_samples_preserves_empty_sounding_flag(self):
         methods_info = add_empty_soundings(self._investigations(), self._methods_info())
@@ -138,3 +145,24 @@ class TestEmptySoundingsFlag:
         assert rows_by_id.loc["method-normal", MethodDataFrame.location_name.value] == "BH-1"
         assert rows_by_id.loc["gbhu-empty_15", MethodDataFrame.is_empty_sounding.name]
         assert rows_by_id.loc["gbhu-empty_15", MethodDataFrame.location_name.value] == "BH-2"
+        assert rows_by_id.loc["method-normal", MethodDataFrame.depth_to_rock_quality.value] == 1
+        assert rows_by_id.loc["gbhu-empty_15", MethodDataFrame.depth_to_rock_quality.value] == 2
+        assert investigations[MethodDataFrame.depth_to_rock_quality.value].tolist() == ["1", "2"]
+
+    def test_build_methods_info_does_not_infer_unknown_or_missing_rock_quality(self):
+        investigations = self._investigations()
+        investigations[MethodDataFrame.depth_to_rock_quality.value] = ["unknown", pd.NA]
+        investigations.at[0, FIELD.tot.metode_key] = [{"title": "method-normal", "href": "https://example.test/tot-1"}]
+        nadag_data = NadagData(
+            bounds=(10, 60, 11, 61),
+            locations=self._locations(),
+            investigations=investigations,
+        )
+
+        methods_info = build_methods_info_from_metadata(nadag_data).set_index(MethodDataFrame.method_id.name)
+
+        assert pd.isna(methods_info.loc["method-normal", MethodDataFrame.depth_to_rock_quality.value])
+        assert pd.isna(methods_info.loc["gbhu-empty_15", MethodDataFrame.depth_to_rock_quality.value])
+        raw_quality = investigations[MethodDataFrame.depth_to_rock_quality.value]
+        assert raw_quality.iloc[0] == "unknown"
+        assert pd.isna(raw_quality.iloc[1])

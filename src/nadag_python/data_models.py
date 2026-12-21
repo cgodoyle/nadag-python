@@ -14,7 +14,7 @@ from shapely.geometry.base import BaseGeometry
 
 from .config import nadag_config, settings
 from .logging import get_module_logger
-from .utils import safe_iloc
+from .utils import normalize_depth_rock_quality, safe_iloc
 
 logger = get_module_logger(__name__)
 
@@ -347,6 +347,9 @@ class NadagData:
         inv = investigation.to_dict()
         loc = location.to_dict()
 
+        raw_depth_rock_quality = inv.get(MethodDataFrame.depth_to_rock_quality.value)
+        depth_rock_quality = normalize_depth_rock_quality(raw_depth_rock_quality)
+
         # fmt: off
         # this can be a Pydantic Model (Method) with validation and default values, but for simplicity we return a dict for now
         return_dict = {
@@ -368,7 +371,7 @@ class NadagData:
             MethodDataFrame.documents.name               : inv.get(MethodDataFrame.documents.value, None),
             MethodDataFrame.interpretations.name         : inv.get(MethodDataFrame.interpretations.value, None),
             MethodDataFrame.investigation_area_id.name   : loc.get(MethodDataFrame.investigation_area_id.value),
-            MethodDataFrame.depth_to_rock_quality.name   : inv.get(MethodDataFrame.depth_to_rock_quality.value),
+            MethodDataFrame.depth_to_rock_quality.name   : depth_rock_quality,
             MethodDataFrame.depth_to_rock.name           : inv.get(MethodDataFrame.depth_to_rock.value),
             MethodDataFrame.method_type_nadag.name       : investigation[MethodDataFrame.method_type_nadag.value],
             MethodDataFrame.is_empty_sounding.name       : is_empty_sounding,

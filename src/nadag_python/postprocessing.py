@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.axes import Axes
 
-from nadag_python.utils import normalize_columns
+from nadag_python.utils import normalize_columns, normalize_depth_rock_quality
 
 from .data_models import (
     FIELD,
@@ -83,7 +83,9 @@ def add_empty_soundings(investigations, soundings_info) -> pd.DataFrame:
                     + str(xx.get(MethodDataFrame.method_type_nadag.value, "")),
                     MethodDataFrame.gbhu_id.value: xx.get(FIELD.id_field),
                     MethodDataFrame.depth_to_rock.value: xx.get(MethodDataFrame.depth_to_rock.value),
-                    MethodDataFrame.depth_to_rock_quality.value: xx.get(MethodDataFrame.depth_to_rock_quality.value),
+                    MethodDataFrame.depth_to_rock_quality.value: normalize_depth_rock_quality(
+                        xx.get(MethodDataFrame.depth_to_rock_quality.value)
+                    ),
                     MethodDataFrame.method_type.value: MethodsConfig.GEOTEKNISKMETODE_TO_METHOD_TYPE_MAPPER.get(
                         xx.get(MethodDataFrame.method_type_nadag.value)
                     ),

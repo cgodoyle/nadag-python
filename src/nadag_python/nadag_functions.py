@@ -29,6 +29,7 @@ from .types import BoundingBox
 from .utils import (
     case_insensitive_rename,
     extract_nested_key_values,
+    normalize_depth_rock_quality,
     safe_extract_feature_list,
     safe_extract_features,
     safe_first,
@@ -278,7 +279,9 @@ def build_methods_info_from_metadata(nadag_data: NadagData) -> pd.DataFrame:
             MethodDataFrame.elevation.value: location.get(MethodDataFrame.elevation.value),
             MethodDataFrame.investigation_area_id.value: location.get(MethodDataFrame.investigation_area_id.value),
             MethodDataFrame.depth_to_rock.value: investigation.get(MethodDataFrame.depth_to_rock.value),
-            MethodDataFrame.depth_to_rock_quality.value: investigation.get(MethodDataFrame.depth_to_rock_quality.value),
+            MethodDataFrame.depth_to_rock_quality.value: normalize_depth_rock_quality(
+                investigation.get(MethodDataFrame.depth_to_rock_quality.value)
+            ),
             MethodDataFrame.is_empty_sounding.name: False,
         }
 

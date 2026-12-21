@@ -11,6 +11,24 @@ from .types import BoundingBox
 logger = get_module_logger(__name__)
 
 
+def normalize_depth_rock_quality(value: Any) -> int | None:
+    """Return a numeric NADAG rock-quality code only for the known values 1 and 2."""
+    if value is None:
+        return None
+
+    if isinstance(value, str):
+        code = value.strip()
+        return int(code) if code in {"1", "2"} else None
+
+    if pd.isna(value):
+        return None
+
+    if isinstance(value, (int, float)) and value in (1, 2):
+        return int(value)
+
+    return None
+
+
 def normalize_columns(df: pd.DataFrame, canonical_columns: list[str]) -> pd.DataFrame:
     """
     Normalize column names in a DataFrame to match a list of canonical column names, ignoring case.
